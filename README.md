@@ -71,3 +71,31 @@ All 5 automated tests passed.
 ## Limitations
 
 The application runs locally and does not connect to an actual school database which could still be done using MySQL. It uses sample student and staff information. New student or staff assignments cannot currently be created through the interface.
+
+
+## Sprint 3 - Final Project Implementation
+
+During Sprint 3, the application was completed and improved
+with the following functionality:
+
+- Fixed a bug where assigned IDs were not removed when
+  unassigning equipment.
+- Implemented manual equipment assignment to students and staff.
+- Added the ability to edit existing equipment information.
+- Added equipment repair status management.
+- Improved the graphical user interface with a styled header,
+  alternating table colors, and a vertical scrollbar.
+- Expanded automated testing using pytest.
+
+## Running the Application
+
+Open the project folder in Visual Studio Code and run:
+
+    py app.py
+
+## Running Automated Tests
+
+    py -m pytest -v
+
+The application uses Python, Tkinter, and SQLite.
+All demonstration records contain fictional information.
