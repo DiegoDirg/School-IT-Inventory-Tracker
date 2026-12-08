@@ -95,3 +95,29 @@ def test_invalid_person(tmp_path, monkeypatch):
     
     #Final check no matching record was found
     assert len(results) == 0
+
+#Testing that unassigning equipment removes all assigned information
+def test_unassign_equipment(tmp_path, monkeypatch):
+
+    # Create a separate test database
+    test_db_path = tmp_path / "test_database.db"
+    monkeypatch.setattr(database, "DATABASE", str(test_db_path))
+
+    database.create_table()
+    database.add_demo_equipment()
+
+    #Unassign equipment from a sample student
+    changed = database.unassign_equipment("DEMO-2-001")
+
+    #Retrieve the updated equipment information
+    result = database.search_equipment("DEMO-2-001")
+
+    # Check that all assigned information was removed
+    assert changed is True
+    assert result[4] == "Available"
+    assert result[5] == ""
+    assert result[6] == ""
+    assert result[7] == ""
+
+    # Checking if the search for hte prvious student returns the no equipment
+    assert len(database.search_people("STU-002")) == 0

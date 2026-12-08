@@ -180,8 +180,9 @@ def unassign_equipment(asset_tag):
     connection = sqlite3.connect(DATABASE)
     cursor = connection.cursor()
 
+    # Clear the assigned name, role, and ID when returning equipment
     cursor.execute(
-        "UPDATE Equipment SET Status = 'Available', AssignedTo = '', AssignedRole = '' "
+        "UPDATE Equipment SET Status = 'Available', AssignedTo = '', AssignedRole = '', AssignedID = '' "
         "WHERE AssetTag = ? AND Status = 'Assigned'",
         (asset_tag,)
     )
