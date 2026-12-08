@@ -2,7 +2,7 @@
 Diego Eusse
 CS 319
 Professor: Ankit Agrawal 
-November 25, 2026
+Decemeber 7, 2026
 School IT Equipment Inventory Tracker
 A simple softare application to track the inventory of IT equipment in a school district. 
 The program allows users to register new equipment, view the inventory, and search for specific items by asset tag. It also provides a summary of equipment counts by school and allows for the unassignment and deletion of equipment records.
