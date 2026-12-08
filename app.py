@@ -20,7 +20,7 @@ people_service = PeopleSearchService(SQLitePeopleSearch())
 from database import (SCHOOLS, create_table, add_equipment, view_equipment,
                       school_counts, add_demo_equipment, unassign_equipment,
                       delete_equipment, search_equipment, search_people,
-                      assign_equipment)
+                      assign_equipment, update_equipment)
 
 #Saving the equipment information entered by the user into the database.
 def save_equipment():
@@ -208,6 +208,59 @@ def open_assignment_window():
     tk.Button(buttons, text="Cancel",
               command=assignment_window.destroy).pack(side="left", padx=5)
 
+# Opens a window to update existing equipment
+def open_edit_window():
+    asset_tag = get_selected_asset_tag()
+
+    if asset_tag is None:
+        return
+
+    record = search_equipment(asset_tag)
+
+#check if the equiemnt is available or in repair before allowing the user to edit it.
+    if record is None or record[4] not in ("Available", "Repair"):
+        messagebox.showerror("Cannot edit", "Unassign equipment before editing.")
+        return
+
+    edit_window = tk.Toplevel(window)
+    edit_window.title("Edit Equipment")
+    edit_window.geometry("350x320")
+    edit_window.transient(window)
+    edit_window.grab_set()
+
+    tk.Label(edit_window, text=f"Asset Tag: {asset_tag}",
+             font=("Arial", 14, "bold")).pack(pady=10)
+
+    #dispaying the existing equipment model
+    tk.Label(edit_window, text="Model:").pack()
+    edit_model = tk.Entry(edit_window, width=30)
+    edit_model.insert(0, record[2])
+    edit_model.pack(pady=5)
+
+    # Select the school location
+    tk.Label(edit_window, text="School:").pack()
+    edit_school = tk.StringVar(value=record[3])
+    tk.OptionMenu(edit_window, edit_school, *SCHOOLS).pack(pady=5)
+
+    # Select the equipment status
+    tk.Label(edit_window, text="Status:").pack()
+    edit_status = tk.StringVar(value=record[4])
+    tk.OptionMenu(edit_window, edit_status, "Available", "Repair").pack(pady=5)
+
+    #now save the updated equipment information
+    def save_changes():
+        if update_equipment(asset_tag, edit_model.get(),
+                            edit_school.get(), edit_status.get()):
+            edit_window.destroy()
+            refresh_screen()
+            messagebox.showinfo("Updated", "Equipment updated successfully.")
+        else:
+            messagebox.showerror("Error", "Unable to update equipment.",
+                                 parent=edit_window)
+
+    tk.Button(edit_window, text="Save Changes",
+              command=save_changes).pack(pady=10)
+
 def remove_assignment():
     asset_tag = get_selected_asset_tag()
     if asset_tag is None:
@@ -324,6 +377,7 @@ type_menu.bind("<<ComboboxSelected>>", lambda event: show_equipment())
 #Buttons for refreshing the screen, unassigning selected equipment, deleting selected equipment, and adding demo records.
 tk.Button(controls, text="Refresh", command=refresh_screen).pack(side="left", padx=5)
 tk.Button(controls, text="Assign Selected", command=open_assignment_window).pack(side="left", padx=5)
+tk.Button(controls, text="Edit Selected", command=open_edit_window).pack(side="left", padx=5)
 tk.Button(controls, text="Unassign Selected", command=remove_assignment).pack(side="left", padx=5)
 tk.Button(controls, text="Delete Selected", command=remove_equipment).pack(side="left", padx=5)
 tk.Button(controls, text="Add Demo Records", command=load_demo_data).pack(side="right")

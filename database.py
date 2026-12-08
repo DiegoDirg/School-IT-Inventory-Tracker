@@ -222,6 +222,31 @@ def unassign_equipment(asset_tag):
 
     return changed
 
+#Updating existing equipment information
+def update_equipment(asset_tag, model, school, status):
+
+    if model.strip() == "" or school not in SCHOOLS:
+        return False
+
+    if status not in ("Available", "Repair"):
+        return False
+
+    connection = sqlite3.connect(DATABASE)
+    cursor = connection.cursor()
+
+    #Update equipment that is not currently assigned
+    cursor.execute(
+        "UPDATE Equipment SET Model = ?, School = ?, Status = ? "
+        "WHERE AssetTag = ? AND Status IN ('Available', 'Repair')",
+        (model.strip(), school, status, asset_tag)
+    )
+
+    changed = cursor.rowcount > 0
+
+    connection.commit()
+    connection.close()
+
+    return changed
 
 # Delete equipment from the database
 def delete_equipment(asset_tag):

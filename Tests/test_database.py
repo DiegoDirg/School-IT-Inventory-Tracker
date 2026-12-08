@@ -156,3 +156,37 @@ def test_invalid_assignment(tmp_path, monkeypatch):
     )
 
     assert changed is False
+    
+#Testing successful equipment updates
+def test_update_equipment(tmp_path, monkeypatch):
+    test_db_path = tmp_path / "test_database.db"
+    monkeypatch.setattr(database, "DATABASE", str(test_db_path))
+
+    database.create_table()
+    database.add_demo_equipment()
+
+    changed = database.update_equipment(
+        "DEMO-2-004", "Dell 3100", "School 3", "Repair"
+    )
+
+    result = database.search_equipment("DEMO-2-004")
+
+    assert changed is True
+    assert result[2] == "Dell 3100"
+    assert result[3] == "School 3"
+    assert result[4] == "Repair"
+
+
+#Testing that assigned equipment cannot be edited
+def test_invalid_update(tmp_path, monkeypatch):
+    test_db_path = tmp_path / "test_database.db"
+    monkeypatch.setattr(database, "DATABASE", str(test_db_path))
+
+    database.create_table()
+    database.add_demo_equipment()
+
+    changed = database.update_equipment(
+        "DEMO-1-001", "Dell 3100", "School 3", "Repair"
+    )
+
+    assert changed is False
