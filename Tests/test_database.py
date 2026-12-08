@@ -121,3 +121,38 @@ def test_unassign_equipment(tmp_path, monkeypatch):
 
     # Checking if the search for hte prvious student returns the no equipment
     assert len(database.search_people("STU-002")) == 0
+    
+# Testing successful equipment assignment
+def test_assign_equipment(tmp_path, monkeypatch):
+    test_db_path = tmp_path / "test_database.db"
+    monkeypatch.setattr(database, "DATABASE", str(test_db_path))
+
+    database.create_table()
+    database.add_demo_equipment()
+
+    changed = database.assign_equipment(
+        "DEMO-1-002", "Sample Student 07", "Student", "STU-007"
+    )
+
+    result = database.search_equipment("DEMO-1-002")
+
+    assert changed is True
+    assert result[4] == "Assigned"
+    assert result[5] == "Sample Student 07"
+    assert result[6] == "Student"
+    assert result[7] == "STU-007"
+
+
+# Testing equipment that is already assigned
+def test_invalid_assignment(tmp_path, monkeypatch):
+    test_db_path = tmp_path / "test_database.db"
+    monkeypatch.setattr(database, "DATABASE", str(test_db_path))
+
+    database.create_table()
+    database.add_demo_equipment()
+
+    changed = database.assign_equipment(
+        "DEMO-1-001", "Sample Student 07", "Student", "STU-007"
+    )
+
+    assert changed is False

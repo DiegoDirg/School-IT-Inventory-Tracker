@@ -174,6 +174,34 @@ def school_counts():
 
     return results
 
+#assign equipment to a student or staff member
+def assign_equipment(asset_tag, name, role, person_id):
+
+    #Check that all the assigned information is provided
+    if name.strip() == "" or person_id.strip() == "":
+        return False
+
+    #If the assigent role is valid or not 
+    if role not in ("Student", "Staff"):
+        return False
+
+    connection = sqlite3.connect(DATABASE)
+    cursor = connection.cursor()
+
+    #update the equipment with the assigned person's information
+    cursor.execute(
+        "UPDATE Equipment SET Status = 'Assigned', "
+        "AssignedTo = ?, AssignedRole = ?, AssignedID = ? "
+        "WHERE AssetTag = ? AND Status = 'Available'",
+        (name.strip(), role, person_id.strip(), asset_tag)
+    )
+
+    changed = cursor.rowcount > 0
+
+    connection.commit()
+    connection.close()
+
+    return changed
 
 # Remove the person assigned to equipment
 def unassign_equipment(asset_tag):

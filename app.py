@@ -19,7 +19,8 @@ people_service = PeopleSearchService(SQLitePeopleSearch())
 
 from database import (SCHOOLS, create_table, add_equipment, view_equipment,
                       school_counts, add_demo_equipment, unassign_equipment,
-                      delete_equipment, search_equipment, search_people)
+                      delete_equipment, search_equipment, search_people,
+                      assign_equipment)
 
 #Saving the equipment information entered by the user into the database.
 def save_equipment():
@@ -133,6 +134,79 @@ def get_selected_asset_tag():
         return None
     return equipment_table.item(selected[0], "values")[0]
 
+# Opens a window to assign equipment to a staff member or student
+def open_assignment_window():
+    asset_tag = get_selected_asset_tag()
+
+    if asset_tag is None:
+        return
+
+    #Check that the selected equipment is available
+    record = search_equipment(asset_tag)
+
+    if record is None or record[4] != "Available":
+        messagebox.showerror("Not available", "Only available equipment can be assigned.")
+        return
+
+    # Create the assignment pop-up window
+    assignment_window = tk.Toplevel(window)
+    assignment_window.title("Assign Equipment")
+    assignment_window.geometry("350x320")
+    assignment_window.resizable(False, False)
+    assignment_window.transient(window)
+    assignment_window.grab_set()
+
+    #Displays the selected equipment asset tag
+    tk.Label(assignment_window, text="Assign Equipment",
+             font=("Arial", 16, "bold")).pack(pady=10)
+
+    tk.Label(assignment_window, text=f"Asset Tag: {asset_tag}").pack()
+
+    # Promtps to enter the student or staff member's name
+    tk.Label(assignment_window, text="Student/Staff Name:").pack(pady=(10, 0))
+    name_entry = tk.Entry(assignment_window, width=30)
+    name_entry.pack()
+
+    # input  the student or staff member's ID
+    tk.Label(assignment_window, text="Student/Staff ID:").pack(pady=(10, 0))
+    id_entry = tk.Entry(assignment_window, width=30)
+    id_entry.pack()
+
+    # Select whether the person is a student or staff member
+    tk.Label(assignment_window, text="Role:").pack(pady=(10, 0))
+    role_choice = tk.StringVar(value="Student")
+    tk.OptionMenu(assignment_window, role_choice, "Student", "Staff").pack()
+
+    # Save the assignment information to the database
+    def save_assignment():
+        name = name_entry.get().strip()
+        person_id = id_entry.get().strip()
+        role = role_choice.get()
+
+        if name == "" or person_id == "":
+            messagebox.showerror("Missing information",
+                                 "Enter a name and ID.",
+                                 parent=assignment_window)
+            return
+
+        if assign_equipment(asset_tag, name, role, person_id):
+            assignment_window.destroy()
+            refresh_screen()
+            messagebox.showinfo("Assigned", "Equipment assigned successfully.")
+        else:
+            messagebox.showerror("Assignment failed",
+                                 "Unable to assign equipment.",
+                                 parent=assignment_window)
+
+    # Buttons to save or cancel the assignment
+    buttons = tk.Frame(assignment_window)
+    buttons.pack(pady=15)
+
+    tk.Button(buttons, text="Assign Equipment",
+              command=save_assignment).pack(side="left", padx=5)
+
+    tk.Button(buttons, text="Cancel",
+              command=assignment_window.destroy).pack(side="left", padx=5)
 
 def remove_assignment():
     asset_tag = get_selected_asset_tag()
@@ -249,10 +323,10 @@ type_menu.bind("<<ComboboxSelected>>", lambda event: show_equipment())
 
 #Buttons for refreshing the screen, unassigning selected equipment, deleting selected equipment, and adding demo records.
 tk.Button(controls, text="Refresh", command=refresh_screen).pack(side="left", padx=5)
+tk.Button(controls, text="Assign Selected", command=open_assignment_window).pack(side="left", padx=5)
 tk.Button(controls, text="Unassign Selected", command=remove_assignment).pack(side="left", padx=5)
 tk.Button(controls, text="Delete Selected", command=remove_equipment).pack(side="left", padx=5)
 tk.Button(controls, text="Add Demo Records", command=load_demo_data).pack(side="right")
-
 
 search_area = tk.Frame(inventory)
 search_area.pack(fill="x", pady=(0, 8))
