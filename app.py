@@ -2,11 +2,12 @@
 Diego Eusse
 CS 319
 Professor: Ankit Agrawal 
-November 25, 2026
+Decemeber 7, 2026
 School IT Equipment Inventory Tracker
 A simple softare application to track the inventory of IT equipment in a school district. 
 The program allows users to register new equipment, view the inventory, and search for specific items by asset tag. It also provides a summary of equipment counts by school and allows for the unassignment and deletion of equipment records.
 '''
+
 #First importing SQLite3 and Tkinter libraries to use in the program.
 import sqlite3
 import tkinter as tk
@@ -22,7 +23,7 @@ from database import (SCHOOLS, create_table, add_equipment, view_equipment,
                       delete_equipment, search_equipment, search_people,
                       assign_equipment, update_equipment)
 
-#Saving the equipment information entered by the user into the database.
+#saving the equipment information entered by the user into the database.
 def save_equipment():
     asset_tag = asset_entry.get().strip()
     equipment_type = type_choice.get()
@@ -51,8 +52,15 @@ def show_equipment():
 
     selected_school = filter_choice.get()
     selected_type = type_filter.get()
-    for record in view_equipment(selected_school, selected_type):
-        equipment_table.insert("", tk.END, values=record)
+    
+#Alternate row colors for better visuals
+    for index, record in enumerate(view_equipment(selected_school, selected_type)):
+        if index % 2 == 0:
+             tag = "even"
+        else:
+             tag = "odd"
+
+        equipment_table.insert("", tk.END, values=record, tags=(tag,))
 
 
 def find_equipment():
@@ -293,16 +301,23 @@ def remove_equipment():
 #Now creating the main window of the applicaiton
 create_table()
 
-# Creates the main window of the application and sets its title and size.
+# Updates the main window of the application and sets its title and size.
 window = tk.Tk()
 window.title("School IT Equipment Inventory Tracker")
-window.geometry("1130x680")
+window.geometry("1250x800")
+window.configure(bg="#E9EEF4")
 
-# Creates the heading and description of the application.
-heading = tk.Frame(window)
-heading.pack(fill="x", pady=12)
-tk.Label(heading, text="School IT Equipment Inventory Tracker", font=("Arial", 18, "bold")).pack()
-tk.Label(heading, text="District equipment records | School and staff data only").pack()
+# Creates a styled header for the application
+heading = tk.Frame(window, bg="#203A59")
+heading.pack(fill="x", pady=(0, 12))
+
+tk.Label(heading, text="School IT Equipment Inventory Tracker",
+         font=("Arial", 20, "bold"), bg="#203A59",
+         fg="white").pack(pady=(15, 5))
+
+tk.Label(heading, text="District Technology Department | Inventory Management",
+         font=("Arial", 10), bg="#203A59",
+         fg="#DCE6F1").pack(pady=(0, 15))
 
 #top section of the application
 top = tk.Frame(window)
@@ -402,12 +417,42 @@ person_search_entry.pack(side="left", padx=7)
 tk.Button(people_area, text="Search Person", command=find_person).pack(side="left", padx=4)
 
 columns = ("Asset Tag", "Type", "Model", "School", "Status", "Assigned To", "Role", "Assigned ID")
+
+#Improve the appearance of the equipment inventory table
+style = ttk.Style()
+style.theme_use("clam")
+
+style.configure("Treeview", rowheight=27,
+                font=("Arial", 10))
+
+style.configure("Treeview.Heading",
+                background="#203A59",
+                foreground="white",
+                font=("Arial", 10, "bold"))
+
+style.map("Treeview",
+          background=[("selected", "#2563A6")],
+          foreground=[("selected", "white")])
+
 equipment_table = ttk.Treeview(inventory, columns=columns, show="headings", height=11)
+
+#Adding alternating colors to the inventory table
+equipment_table.tag_configure("even", background="#FFFFFF")
+equipment_table.tag_configure("odd", background="#E9EEF4")
+
 widths = (145, 100, 190, 110, 95, 160, 100, 110)
 for index, column in enumerate(columns):
     equipment_table.heading(column, text=column)
     equipment_table.column(column, width=widths[index], minwidth=70)
-equipment_table.pack(fill="both", expand=True)
+    
+ #Adding a vertical scrollbar
+scrollbar = ttk.Scrollbar(inventory, orient="vertical",
+                          command=equipment_table.yview)
+
+equipment_table.configure(yscrollcommand=scrollbar.set)
+
+scrollbar.pack(side="right", fill="y")
+equipment_table.pack(side="left", fill="both", expand=True)
 
 refresh_screen()
 window.mainloop()
